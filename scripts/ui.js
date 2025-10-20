@@ -193,6 +193,11 @@
     bindProperties();
     bindProjectControls();
 
+    // Initialize history baseline after setup
+    History.reset();
+    History.push(window.App.state);
+
+    updateHistoryButtons();
     updateCounters();
     setStatus('Ready');
   };
@@ -261,6 +266,13 @@
     $('#propType').text(getSelected() ? getSelected().type || getSelected().kind : 'None');
   }
 
+  function updateHistoryButtons(){
+    const canU = History.canUndo();
+    const canR = History.canRedo();
+    $('#undo').prop('disabled', !canU).attr('aria-disabled', !canU);
+    $('#redo').prop('disabled', !canR).attr('aria-disabled', !canR);
+  }
+
   function getSelected(){
     const S = window.App.state; if (!S.selectedId) return null;
     return S.objects.find(o => o.id === S.selectedId) || null;
@@ -274,10 +286,13 @@
 
   function reflectSelectionToUI(){
     const obj = getSelected();
+    const $w = $('#workspace');
     if (!obj){
+      $w.addClass('props-hidden');
       $('#textProps').addClass('hidden');
       return;
     }
+    $w.removeClass('props-hidden');
     $('#fillColor').val(obj.fill || '#111111');
     $('#strokeColor').val(obj.stroke || '#000000');
     $('#strokeWidth').val(obj.strokeWidth || 0);
@@ -308,6 +323,9 @@
     const base = { id, kind:'shape', type, x: S.width/2 - size/2, y: S.height/2 - size/2, w: size, h: size, rotation: 0, fill:'#111111', stroke:'#000000', strokeWidth:0, opacity:1 };
     if (type === 'circle') { base.w = size; base.h = size; }
     if (type === 'heart') { base.w = Math.round(size * 1.1); base.h = size; }
+    // Place near left edge and near the top for visibility
+    base.x = 24;
+    base.y = 24;
     S.objects.push(base);
     selectObject(id); commit('Add ' + type);
   }
@@ -404,16 +422,61 @@
   }
 
   function bindProjectControls(){
-    $('#newProject').on('click', function(){ if (!confirm('Start a new project? Unsaved changes will be replaced.')) return; window.App.state = U.clone(defaults); $('#canvasSize').val('1024'); $('#backgroundType').val('transparent'); $('#backgroundColor').val('#ffffff'); $('#gridToggle').prop('checked', true); $('#snapToggle').prop('checked', true); $('#zoom').val('100'); $('#zoomLabel').text('100%'); resizeStage(); commit('New'); });
+    $('#newProject').on('click', function(){ if (!confirm('Start a new project? Unsaved changes will be replaced.')) return; window.App.state = U.clone(defaults); $('#canvasSize').val('1024'); $('#backgroundType').val('transparent'); $('#backgroundColor').val('#ffffff'); $('#gridToggle').prop('checked', true); $('#snapToggle').prop('checked', true); $('#zoom').val('100'); $('#zoomLabel').text('100%'); resizeStage(); History.reset(); History.push(window.App.state); commit('New', false); });
     $('#saveProject').on('click', function(){ const ok = Store.save(window.App.state); setStatus(ok ? 'Saved locally' : 'Save failed'); });
-    $('#openProject').on('click', function(){ const s = Store.load(); if (!s){ alert('No saved project found.'); return; } window.App.state = Object.assign({}, U.clone(defaults), s); reflectSelectionToUI(); resizeStage(); window.App.render(); updateCounters(); setStatus('Opened saved project'); });
+    $('#openProject').on('click', function(){ const s = Store.load(); if (!s){ alert('No saved project found.'); return; } window.App.state = Object.assign({}, U.clone(defaults), s); reflectSelectionToUI(); resizeStage(); window.App.render(); updateCounters(); History.reset(); History.push(window.App.state); setStatus('Opened saved project'); });
+ updateHistoryButtons();
     $('#exportPng').on('click', function(){ exportPNG($('#exportBgToggle').is(':checked')); });
 
     $(document).on('keydown', function(e){
       const S = window.App.state; const sel = getSelected();
       const cmd = e.metaKey || e.ctrlKey;
-      if (cmd && e.key.toLowerCase() === 'z'){ e.preventDefault(); const prev = History.undo(S); if (prev){ window.App.state = prev; reflectSelectionToUI(); resizeStage(); window.App.render(); setStatus('Undo'); } }
-      if (cmd && e.key.toLowerCase() === 'y'){ e.preventDefault(); const next = History.redo(S); if (next){ window.App.state = next; reflectSelectionToUI(); resizeStage(); window.App.render(); setStatus('Redo'); } }
+      // Undo
+      if (cmd && e.key.toLowerCase() === 'z'){
+        e.preventDefault();
+        const prev = History.undo(S);
+        if (prev){
+          window.App.state = prev;
+          // Restore image bitmaps if they were stripped from history/localStorage
+          (window.App.state.objects||[]).forEach(o => {
+            if (o.kind === 'image' && o.src && !o._img) {
+              const img = new Image(); img.src = o.src; o._img = img; img.onload = function(){ window.App.render(); };
+            }
+          });
+          reflectSelectionToUI(); resizeStage(); window.App.render(); setStatus('Undo');
+          updateHistoryButtons();
+        }
+      }
+      // Redo via Shift+Z (common on macOS)
+      if (cmd && e.shiftKey && e.key.toLowerCase() === 'z'){
+        e.preventDefault();
+        const next = History.redo(S);
+        if (next){
+          window.App.state = next;
+          (window.App.state.objects||[]).forEach(o => {
+            if (o.kind === 'image' && o.src && !o._img) {
+              const img = new Image(); img.src = o.src; o._img = img; img.onload = function(){ window.App.render(); };
+            }
+          });
+          reflectSelectionToUI(); resizeStage(); window.App.render(); setStatus('Redo');
+          updateHistoryButtons();
+        }
+      }
+      // Redo via Y (common on Windows/Linux)
+      if (cmd && e.key.toLowerCase() === 'y'){
+        e.preventDefault();
+        const next = History.redo(S);
+        if (next){
+          window.App.state = next;
+          (window.App.state.objects||[]).forEach(o => {
+            if (o.kind === 'image' && o.src && !o._img) {
+              const img = new Image(); img.src = o.src; o._img = img; img.onload = function(){ window.App.render(); };
+            }
+          });
+          reflectSelectionToUI(); resizeStage(); window.App.render(); setStatus('Redo');
+          updateHistoryButtons();
+        }
+      }
       if (sel && !cmd){
         let moved = false; const step = 2;
         if (e.key === 'Delete' || e.key === 'Backspace'){ e.preventDefault(); deleteSelected(); return; }
@@ -430,6 +493,36 @@
     $('#duplicate').on('click', function(){ duplicateSelected(); });
     $('#delete').on('click', function(){ deleteSelected(); });
     $('#toggleFocus').on('click', function(){ const $w = $('#workspace'); $w.toggleClass('wide'); setTimeout(function(){ resizeStage(); window.App.render(); }, 0); });
+
+    $('#undo').on('click', function(){
+      const S = window.App.state;
+      const prev = History.undo(S);
+      if (prev){
+        window.App.state = prev;
+        (window.App.state.objects||[]).forEach(o => {
+          if (o.kind === 'image' && o.src && !o._img) {
+            const img = new Image(); img.src = o.src; o._img = img; img.onload = function(){ window.App.render(); };
+          }
+        });
+        reflectSelectionToUI(); resizeStage(); window.App.render(); setStatus('Undo');
+      }
+      updateHistoryButtons();
+    });
+
+    $('#redo').on('click', function(){
+      const S = window.App.state;
+      const next = History.redo(S);
+      if (next){
+        window.App.state = next;
+        (window.App.state.objects||[]).forEach(o => {
+          if (o.kind === 'image' && o.src && !o._img) {
+            const img = new Image(); img.src = o.src; o._img = img; img.onload = function(){ window.App.render(); };
+          }
+        });
+        reflectSelectionToUI(); resizeStage(); window.App.render(); setStatus('Redo');
+      }
+      updateHistoryButtons();
+    });
   }
 
   function bindCanvasInteractions(){
@@ -538,6 +631,7 @@
     if (doHist) History.push(window.App.state);
     Store.save(window.App.state);
     reflectSelectionToUI(); updateCounters(); window.App.render(); setStatus(label || 'Updated');
+ updateHistoryButtons();
   }
 
   function exportPNG(includeBg){

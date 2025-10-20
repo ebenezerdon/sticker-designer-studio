@@ -42,7 +42,7 @@
     </div>
   </header>
 
-  <div id="workspace" class="max-w-[1800px] mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)_300px] gap-4 sm:gap-6">
+  <div id="workspace" class="max-w-[1800px] mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-4 sm:gap-6 props-hidden">
     <!-- Left tools panel -->
     <aside class="panel p-3 sm:p-4">
       <div class="flex items-center justify-between mb-3">
@@ -144,6 +144,8 @@
         </div>
         <div class="flex items-center gap-2">
           <button id="toggleFocus" class="icon-btn" title="Toggle canvas focus"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6"/><path d="M21 15v6h-6"/><path d="M3 15v6h6"/><path d="M21 9V3h-6"/></svg></button>
+          <button id="undo" class="icon-btn" title="Undo"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 1 1 0 12h-3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button id="redo" class="icon-btn" title="Redo"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 9l6 6m0 0-6 6m6-6H9a6 6 0 1 1 0-12h3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <button id="bringForward" class="icon-btn" title="Bring forward"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h-4V4"/><path d="M8 6H4v14h14v-4"/></svg></button>
           <button id="sendBackward" class="icon-btn" title="Send backward"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 16h4v4"/><path d="M16 18h4V4H6v4"/></svg></button>
           <button id="duplicate" class="icon-btn" title="Duplicate"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
@@ -166,7 +168,7 @@
     </section>
 
     <!-- Right properties panel -->
-    <aside class="panel p-3 sm:p-4">
+    <aside class="panel p-3 sm:p-4 properties-panel fixed bottom-4 right-4 w-80 sm:w-[360px] max-h-[85vh] overflow-auto z-20">
       <h2 class="font-semibold mb-3">Properties</h2>
       <div class="space-y-4">
         <div>

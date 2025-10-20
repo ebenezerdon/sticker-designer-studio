@@ -44,3 +44,6 @@ button, input, select { transition: all 150ms ease; }
 /* Focus mode to give canvas more space */
 #workspace.wide { max-width: none !important; width: 100% !important; grid-template-columns: minmax(0,1fr) !important; }
 #workspace.wide aside { display: none !important; }
+/* Collapse properties panel to give canvas more space until an item is selected */
+#workspace.props-hidden:not(.wide) { grid-template-columns: 280px minmax(0,1fr) !important; }
+#workspace.props-hidden .properties-panel { display: none !important; }

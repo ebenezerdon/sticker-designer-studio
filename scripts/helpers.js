@@ -72,26 +72,32 @@
   // History manager
   window.App.History = (function(){
     const stack = []; const future = [];
+    function clone(s){ return window.App.Util.clone(s); }
     return {
+      reset(){ stack.length = 0; future.length = 0; },
       push(state){
-        try { stack.push(window.App.Util.clone(state)); future.length = 0; } catch(e){ console.error('History.push', e); }
+        try { stack.push(clone(state)); } catch(e){ console.error('History.push', e); }
       },
       undo(current){
-        if (stack.length === 0) return null;
+        // Need at least two snapshots: previous and current
+        if (stack.length < 2) return null;
         try {
-          future.push(window.App.Util.clone(current));
-          const prev = stack.pop();
-          return window.App.Util.clone(prev);
+          future.push(clone(current));
+          stack.pop(); // discard current
+          const prev = stack[stack.length - 1];
+          return clone(prev);
         } catch(e){ console.error('History.undo', e); return null; }
       },
       redo(current){
         if (future.length === 0) return null;
         try {
-          stack.push(window.App.Util.clone(current));
-          return window.App.Util.clone(future.pop());
+          const next = clone(future.pop());
+          // next becomes current; keep invariant that stack top === current
+          stack.push(clone(next));
+          return next;
         } catch(e){ console.error('History.redo', e); return null; }
       },
-      canUndo(){ return stack.length > 0; },
+      canUndo(){ return stack.length > 1; },
       canRedo(){ return future.length > 0; }
     };
   })();
