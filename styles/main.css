@@ -1,0 +1,46 @@
+/* Global styles for Sticker Designer Studio */
+:root {
+  --checker-a: #eaeaea;
+  --checker-b: #ffffff;
+}
+
+html, body {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+.bg-checker {
+  background-image: linear-gradient(45deg, var(--checker-a) 25%, transparent 25%),
+                    linear-gradient(-45deg, var(--checker-a) 25%, transparent 25%),
+                    linear-gradient(45deg, transparent 75%, var(--checker-a) 75%),
+                    linear-gradient(-45deg, transparent 75%, var(--checker-a) 75%);
+  background-size: 24px 24px;
+  background-position: 0 0, 0 12px, 12px -12px, -12px 0px;
+}
+
+#canvasStage {
+  box-shadow: 0 40px 80px -20px rgba(0,0,0,0.25), 0 0 0 1px rgba(0,0,0,0.05);
+}
+
+/* Canvas interaction cursors */
+.canvas-grab { cursor: grab; }
+.canvas-grabbing { cursor: grabbing; }
+
+/* Selection handles drawn in overlay using canvas; these are fallback for accessibility outline */
+.selected-outline { outline: 2px dashed #10b981; outline-offset: 4px; }
+
+/* Smooth transitions */
+button, input, select { transition: all 150ms ease; }
+
+/* Scroll area look */
+#canvasWrap::-webkit-scrollbar { height: 10px; width: 10px; }
+#canvasWrap::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+#canvasWrap::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+#canvasWrap::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* Motion reduction */
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+/* Focus mode to give canvas more space */
+#workspace.wide { max-width: none !important; width: 100% !important; grid-template-columns: minmax(0,1fr) !important; }
+#workspace.wide aside { display: none !important; }

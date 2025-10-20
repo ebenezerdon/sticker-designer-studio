@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sticker Designer Studio — App</title>
+  <meta name="description" content="Design custom stickers with shapes, text, images, and export as PNG.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles/main.css">
+  <style type="text/tailwindcss" data-teda="tailwind-apply">
+    @layer components {
+      .btn { @apply inline-flex items-center justify-center whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-offset-2; }
+      .btn-solid { @apply btn bg-slate-900 text-white hover:bg-black focus:ring-slate-300; }
+      .btn-ghost { @apply btn bg-white border border-slate-200 text-slate-800 hover:bg-slate-50 focus:ring-slate-200; }
+      .btn-teal { @apply btn bg-teal-600 text-white hover:bg-teal-700 focus:ring-teal-300; }
+      .toolbar-btn { @apply flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-200; }
+      .panel { @apply bg-white/90 backdrop-blur border border-slate-200 rounded-2xl shadow-xl; }
+      .label { @apply text-[11px] uppercase tracking-wider text-slate-500; }
+      .input { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300; }
+      .icon-btn { @apply inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white w-9 h-9 hover:bg-slate-50; }
+      .badge { @apply inline-flex items-center rounded-full bg-slate-100 text-slate-700 px-2 py-1 text-[10px] font-medium; }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[rgb(249,247,243)] text-slate-900">
+  <header class="sticky top-0 z-30 bg-white/80 backdrop-blur border-b border-slate-200">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2" aria-label="Back to landing">
+        <span class="h-8 w-8 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-500 shadow-lg inline-flex items-center justify-center text-white font-black">S</span>
+        <span class="font-semibold hidden sm:inline">Sticker Designer Studio</span>
+      </a>
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="newProject" class="btn-ghost" aria-label="New project">New</button>
+        <button id="openProject" class="btn-ghost" aria-label="Open project">Open</button>
+        <button id="saveProject" class="btn-ghost" aria-label="Save project">Save</button>
+        <div class="hidden sm:block w-px h-6 bg-slate-200 mx-1"></div>
+        <button id="exportPng" class="btn-teal" aria-label="Export PNG">Export PNG</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="workspace" class="max-w-[1800px] mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)_300px] gap-4 sm:gap-6">
+    <!-- Left tools panel -->
+    <aside class="panel p-3 sm:p-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-semibold">Tools</h2>
+        <span class="badge">Snap <input id="snapToggle" type="checkbox" class="ml-2 align-middle"></span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <button class="toolbar-btn" id="tool-rect" title="Add rectangle" aria-label="Add rectangle">
+          <span class="w-4 h-4 bg-slate-900 inline-block"></span>
+          <span class="truncate">Rect</span>
+        </button>
+        <button class="toolbar-btn" id="tool-circle" title="Add circle" aria-label="Add circle">
+          <span class="w-4 h-4 rounded-full bg-slate-900 inline-block"></span>
+          <span class="truncate">Circle</span>
+        </button>
+        <button class="toolbar-btn" id="tool-star" title="Add star" aria-label="Add star">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.9 6.2 6.8.9-4.9 4.7 1.2 6.7L12 18.8 6 21.5l1.2-6.7L2.3 10l6.8-.9z"/></svg>
+          <span class="truncate">Star</span>
+        </button>
+        <button class="toolbar-btn" id="tool-heart" title="Add heart" aria-label="Add heart">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.6-9.5-8.2C.8 9.9 2.2 6.2 5.6 5.3 7.8 4.7 9.7 5.7 12 8c2.3-2.3 4.2-3.3 6.4-2.7 3.4.9 4.8 4.6 3.1 7.5C19 16.4 12 21 12 21z"/></svg>
+          <span class="truncate">Heart</span>
+        </button>
+        <button class="toolbar-btn" id="tool-text" title="Add text" aria-label="Add text">
+          <span class="font-bold">T</span>
+          <span class="truncate">Text</span>
+        </button>
+        <label class="toolbar-btn cursor-pointer" title="Upload image" aria-label="Upload image">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span class="truncate">Image</span>
+          <input id="tool-image" type="file" accept="image/*" class="hidden" />
+        </label>
+      </div>
+
+      <div class="mt-5">
+        <div class="label mb-2">Templates</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button class="icon-btn w-full h-16" id="tpl-badge" title="Badge template">
+            <span class="text-[10px]">Badge</span>
+          </button>
+          <button class="icon-btn w-full h-16" id="tpl-sale" title="Sale template">
+            <span class="text-[10px]">Sale</span>
+          </button>
+          <button class="icon-btn w-full h-16" id="tpl-quote" title="Quote template">
+            <span class="text-[10px]">Quote</span>
+          </button>
+          <button class="icon-btn w-full h-16" id="tpl-logo" title="Logo ring template">
+            <span class="text-[10px]">Logo ring</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-6">
+        <div class="label mb-2">Canvas</div>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="canvasSize" class="input">
+            <option value="512">512 px</option>
+            <option value="768">768 px</option>
+            <option value="1024" selected>1024 px</option>
+            <option value="2048">2048 px</option>
+          </select>
+          <select id="backgroundType" class="input">
+            <option value="transparent">Transparent</option>
+            <option value="color">Solid</option>
+          </select>
+        </div>
+        <div class="mt-2 flex items-center gap-2">
+          <label class="label">BG</label>
+          <input type="color" id="backgroundColor" value="#ffffff" class="h-8 w-10 rounded-md border border-slate-300">
+          <label class="label ml-3">Grid</label>
+          <input id="gridToggle" type="checkbox" class="ml-1" checked>
+        </div>
+        <div class="mt-3 flex items-center gap-3">
+          <label class="label">Zoom</label>
+          <input type="range" id="zoom" min="25" max="200" value="100" class="w-full">
+          <span id="zoomLabel" class="text-xs w-12 text-right">100%</span>
+        </div>
+      </div>
+
+      <div class="mt-6">
+        <div class="label mb-1">Shortcuts</div>
+        <ul class="text-[11px] text-slate-600 space-y-1">
+          <li>Delete: remove</li>
+          <li>Cmd/Ctrl+Z: undo</li>
+          <li>Cmd/Ctrl+Y: redo</li>
+          <li>Arrows: nudge</li>
+          <li>Shift: keep aspect while resizing</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Canvas area -->
+    <section class="panel p-3 sm:p-4 flex flex-col">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2">
+          <span class="badge">Layers: <span id="layerCount" class="ml-1">0</span></span>
+          <span class="badge">Objects: <span id="objectCount" class="ml-1">0</span></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="toggleFocus" class="icon-btn" title="Toggle canvas focus"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6"/><path d="M21 15v6h-6"/><path d="M3 15v6h6"/><path d="M21 9V3h-6"/></svg></button>
+          <button id="bringForward" class="icon-btn" title="Bring forward"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h-4V4"/><path d="M8 6H4v14h14v-4"/></svg></button>
+          <button id="sendBackward" class="icon-btn" title="Send backward"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 16h4v4"/><path d="M16 18h4V4H6v4"/></svg></button>
+          <button id="duplicate" class="icon-btn" title="Duplicate"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+          <button id="delete" class="icon-btn" title="Delete"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg></button>
+        </div>
+      </div>
+      <div id="canvasWrap" class="relative flex-1 overflow-auto bg-slate-100 rounded-xl p-6">
+        <div id="canvasStage" class="relative mx-auto bg-checker rounded-2xl shadow-2xl">
+          <canvas id="design-canvas" width="1024" height="1024" class="block rounded-2xl"></canvas>
+        </div>
+      </div>
+      <div class="mt-3 text-xs text-slate-500 flex items-center justify-between">
+        <div>
+          <span id="statusMsg">Ready</span>
+        </div>
+        <div>
+          <label class="inline-flex items-center gap-2"><input id="exportBgToggle" type="checkbox" checked> include background on export</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right properties panel -->
+    <aside class="panel p-3 sm:p-4">
+      <h2 class="font-semibold mb-3">Properties</h2>
+      <div class="space-y-4">
+        <div>
+          <div class="label mb-1">Type</div>
+          <div id="propType" class="text-sm text-slate-700">None</div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <div class="label mb-1">Fill</div>
+            <input type="color" id="fillColor" class="w-full h-9 rounded-md border border-slate-300" value="#111111">
+          </div>
+          <div>
+            <div class="label mb-1">Stroke</div>
+            <input type="color" id="strokeColor" class="w-full h-9 rounded-md border border-slate-300" value="#000000">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <div class="label mb-1">Stroke width</div>
+            <input type="number" id="strokeWidth" class="input" value="0" min="0" max="40">
+          </div>
+          <div>
+            <div class="label mb-1">Opacity</div>
+            <input type="range" id="opacity" min="10" max="100" value="100" class="w-full">
+          </div>
+        </div>
+        <div>
+          <div class="label mb-1">Rotation</div>
+          <input type="range" id="rotation" min="0" max="360" value="0" class="w-full">
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <div class="label mb-1">X</div>
+            <input type="number" id="posX" class="input" value="0">
+          </div>
+          <div>
+            <div class="label mb-1">Y</div>
+            <input type="number" id="posY" class="input" value="0">
+          </div>
+          <div>
+            <div class="label mb-1">Size</div>
+            <input type="number" id="size" class="input" value="256">
+          </div>
+        </div>
+
+        <div id="textProps" class="hidden">
+          <div class="label mb-1">Text</div>
+          <input type="text" id="textValue" class="input" placeholder="Type your sticker text">
+          <div class="grid grid-cols-2 gap-2 mt-2">
+            <select id="fontFamily" class="input">
+              <option value="Inter, ui-sans-serif, system-ui">Inter</option>
+              <option value="'Playfair Display', serif">Playfair Display</option>
+              <option value="ui-monospace, SFMono-Regular, Menlo">Monospace</option>
+              <option value="Arial, Helvetica, sans-serif">Arial</option>
+            </select>
+            <input type="number" id="fontSize" class="input" value="120" min="10" max="400">
+          </div>
+          <div class="mt-2 flex items-center gap-2">
+            <button id="textBold" class="icon-btn" title="Bold"><span class="font-bold">B</span></button>
+            <button id="textItalic" class="icon-btn" title="Italic"><span class="italic">I</span></button>
+            <select id="textAlign" class="input">
+              <option value="center">Center</option>
+              <option value="left">Left</option>
+              <option value="right">Right</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="scripts/helpers.js"></script>
+  <script src="scripts/ui.js"></script>
+  <script src="scripts/main.js"></script>
+</body>
+</html>
